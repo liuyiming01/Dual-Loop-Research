@@ -1,0 +1,120 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="720" viewBox="0 0 1280 720" role="img" aria-labelledby="title desc">
+  <title id="title">Dual-Loop Research overview</title>
+  <desc id="desc">A diagram showing a human AI dialogue loop that produces one research brief, and an agent execution loop that plans, builds, runs remote experiments, observes results, analyzes evidence, and replans.</desc>
+  <defs>
+    <linearGradient id="bg" x1="0" x2="1" y1="0" y2="1">
+      <stop offset="0%" stop-color="#f7fbff"/>
+      <stop offset="55%" stop-color="#fbfaf5"/>
+      <stop offset="100%" stop-color="#f4faf6"/>
+    </linearGradient>
+    <linearGradient id="dialogue" x1="0" x2="1" y1="0" y2="1">
+      <stop offset="0%" stop-color="#e0f2fe"/>
+      <stop offset="100%" stop-color="#dcfce7"/>
+    </linearGradient>
+    <linearGradient id="execution" x1="0" x2="1" y1="0" y2="1">
+      <stop offset="0%" stop-color="#fff7ed"/>
+      <stop offset="100%" stop-color="#fee2e2"/>
+    </linearGradient>
+    <filter id="shadow" x="-20%" y="-20%" width="140%" height="140%">
+      <feDropShadow dx="0" dy="14" stdDeviation="18" flood-color="#1f2937" flood-opacity="0.12"/>
+    </filter>
+    <marker id="arrow" markerWidth="12" markerHeight="12" refX="9" refY="6" orient="auto">
+      <path d="M2,2 L10,6 L2,10 Z" fill="#334155"/>
+    </marker>
+    <marker id="softArrow" markerWidth="12" markerHeight="12" refX="9" refY="6" orient="auto">
+      <path d="M2,2 L10,6 L2,10 Z" fill="#64748b"/>
+    </marker>
+    <style>
+      .title { font: 700 42px Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; fill: #0f172a; }
+      .subtitle { font: 500 18px Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; fill: #475569; }
+      .loop-title { font: 800 25px Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; fill: #111827; }
+      .loop-subtitle { font: 600 15px Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; fill: #475569; }
+      .label { font: 700 15px Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; fill: #111827; }
+      .small { font: 500 13px Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; fill: #475569; }
+      .tiny { font: 600 12px Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; fill: #64748b; }
+      .code { font: 700 15px "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace; fill: #0f172a; }
+      .node { fill: #ffffff; stroke: #dbe4ee; stroke-width: 1.2; }
+      .doc { fill: #ffffff; stroke: #94a3b8; stroke-width: 1.4; }
+      .arrow { stroke: #334155; stroke-width: 2.6; fill: none; marker-end: url(#arrow); stroke-linecap: round; stroke-linejoin: round; }
+      .soft-arrow { stroke: #64748b; stroke-width: 2.1; fill: none; marker-end: url(#softArrow); stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 7 8; }
+    </style>
+  </defs>
+
+  <rect width="1280" height="720" rx="34" fill="url(#bg)"/>
+  <circle cx="80" cy="104" r="130" fill="#bae6fd" opacity="0.24"/>
+  <circle cx="1214" cy="638" r="170" fill="#fed7aa" opacity="0.24"/>
+
+  <text x="640" y="74" text-anchor="middle" class="title">Dual-Loop Research</text>
+  <text x="640" y="106" text-anchor="middle" class="subtitle">From high-bandwidth research conversations to low-interaction agent experiment loops</text>
+
+  <rect x="56" y="152" width="366" height="404" rx="30" fill="url(#dialogue)" stroke="#7dd3fc" stroke-width="1.5" filter="url(#shadow)"/>
+  <text x="92" y="203" class="loop-title">Dialogue Loop</text>
+  <text x="92" y="230" class="loop-subtitle">human + chat model, high interaction</text>
+
+  <rect x="96" y="268" width="286" height="54" rx="16" class="node"/>
+  <text x="124" y="291" class="label">Think and debate</text>
+  <text x="124" y="309" class="small">ideas, hypotheses, risks</text>
+
+  <rect x="96" y="342" width="286" height="54" rx="16" class="node"/>
+  <text x="124" y="365" class="label">Read and investigate</text>
+  <text x="124" y="383" class="small">papers, files, web search</text>
+
+  <rect x="96" y="416" width="286" height="54" rx="16" class="node"/>
+  <text x="124" y="439" class="label">Distill the idea</text>
+  <text x="124" y="457" class="small">hypothesis, gate, evidence</text>
+
+  <path d="M340 322 C392 356 393 408 340 442" class="soft-arrow"/>
+  <path d="M140 416 C84 382 85 332 140 298" class="soft-arrow"/>
+
+  <g filter="url(#shadow)">
+    <path d="M503 230 H730 C750 230 766 246 766 266 V482 C766 502 750 518 730 518 H503 C483 518 467 502 467 482 V266 C467 246 483 230 503 230 Z" class="doc"/>
+    <path d="M696 230 V288 H766" fill="#eef2ff" stroke="#94a3b8" stroke-width="1.4"/>
+  </g>
+  <text x="616" y="294" text-anchor="middle" class="code">RESEARCH_BRIEF.md</text>
+  <text x="616" y="330" text-anchor="middle" class="small">one active research idea</text>
+  <text x="616" y="356" text-anchor="middle" class="small">current hypothesis</text>
+  <text x="616" y="382" text-anchor="middle" class="small">gate and minimum evidence</text>
+  <text x="616" y="408" text-anchor="middle" class="small">stop / pivot conditions</text>
+  <text x="616" y="454" text-anchor="middle" class="tiny">history lives in docs/research_versions/</text>
+
+  <rect x="858" y="152" width="366" height="404" rx="30" fill="url(#execution)" stroke="#fdba74" stroke-width="1.5" filter="url(#shadow)"/>
+  <text x="894" y="203" class="loop-title">Execution Loop</text>
+  <text x="894" y="230" class="loop-subtitle">agent + repo + remote GPU, low interaction</text>
+
+  <path d="M1041 281 C1134 281 1190 350 1162 426 C1135 502 1040 525 967 477 C894 429 890 333 958 296 C983 283 1010 281 1041 281" fill="none" stroke="#fb923c" stroke-width="3" stroke-linecap="round" stroke-dasharray="8 9" marker-end="url(#arrow)"/>
+
+  <rect x="926" y="266" width="104" height="46" rx="15" class="node"/>
+  <text x="978" y="294" text-anchor="middle" class="label">Plan</text>
+
+  <rect x="1060" y="306" width="104" height="46" rx="15" class="node"/>
+  <text x="1112" y="334" text-anchor="middle" class="label">Build</text>
+
+  <rect x="1072" y="416" width="104" height="46" rx="15" class="node"/>
+  <text x="1124" y="444" text-anchor="middle" class="label">Run</text>
+
+  <rect x="932" y="470" width="118" height="46" rx="15" class="node"/>
+  <text x="991" y="498" text-anchor="middle" class="label">Observe</text>
+
+  <rect x="884" y="358" width="118" height="46" rx="15" class="node"/>
+  <text x="943" y="386" text-anchor="middle" class="label">Analyze</text>
+
+  <rect x="1002" y="359" width="76" height="46" rx="15" class="node"/>
+  <text x="1040" y="387" text-anchor="middle" class="label">Re-plan</text>
+
+  <text x="1042" y="548" text-anchor="middle" class="tiny">SNAPSHOT.md + EXPERIMENT_QUEUE.md capture state</text>
+
+  <path d="M422 374 H458" class="arrow"/>
+  <path d="M766 374 H850" class="arrow"/>
+  <text x="805" y="354" text-anchor="middle" class="tiny">handoff</text>
+
+  <path d="M998 152 C975 100 907 114 825 140 C763 160 714 181 679 223" class="soft-arrow"/>
+  <text x="812" y="130" text-anchor="middle" class="tiny">major scientific change returns to dialogue</text>
+
+  <rect x="168" y="588" width="944" height="78" rx="22" fill="#ffffff" stroke="#dbe4ee" stroke-width="1.4" filter="url(#shadow)"/>
+  <text x="206" y="622" class="label">Human interrupts are intentionally rare:</text>
+  <text x="206" y="648" class="small">blocked credentials/resources</text>
+  <circle cx="408" cy="643" r="4" fill="#94a3b8"/>
+  <text x="426" y="648" class="small">major research pivot or system redesign</text>
+  <circle cx="706" cy="643" r="4" fill="#94a3b8"/>
+  <text x="724" y="648" class="small">final evidence package and report</text>
+</svg>
