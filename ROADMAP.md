@@ -31,18 +31,24 @@
 - Propagate the loop contract into docs and agent templates.
 - Keep monitoring out of scope unless a future implementation is clearly tool-neutral.
 
-## v0.5 - First Real Project Trial
+## v0.5 - Bootstrap Tool
+
+- Add `bin/dlr-init` for one-command project initialization.
+- Add remote profile templates for private server configuration.
+- Update README Quick Start around the bootstrap path.
+- Validate that generated projects remain outside the framework repo.
+
+## v0.6 - First Real Project Trial
 
 - Use the framework on one real research project.
 - Record friction points.
 - Update templates based on actual agent behavior.
 - Add a compact example project after the first full loop.
 
-## v0.6 - Optional Skills
+## v0.7 - Optional Skills
 
 Only after the documents are stable:
 
-- `dual-loop-bootstrap`: initialize a new research project from a brief.
 - `dual-loop-retro`: extract reusable framework lessons from a finished loop.
 - `dual-loop-status`: summarize current project state without launching experiments.
 

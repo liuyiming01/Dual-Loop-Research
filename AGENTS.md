@@ -36,4 +36,5 @@ Before reporting a version as usable:
 4. Ensure remote execution guidance covers local Mac/laptop to Linux GPU server workflows.
 5. Ensure the Quick Start begins with the Dialogue Loop, not only the Execution Loop.
 6. Ensure the Execution Loop is defined consistently as a closed plan-build-run-observe-analyze-replan cycle.
-7. Summarize what changed and what remains draft.
+7. If `bin/dlr-init` changes, validate it on a temporary project outside the framework repo.
+8. Summarize what changed and what remains draft.

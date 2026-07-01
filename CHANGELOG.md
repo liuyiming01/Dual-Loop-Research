@@ -1,5 +1,13 @@
 # Changelog
 
+## v0.5-draft
+
+- Added `bin/dlr-init`, a one-command bootstrap tool that turns a Dialogue Loop brief into an Execution Loop project.
+- Added `docs/09_bootstrap.md` with the recommended project initialization workflow.
+- Added `templates/profiles/REMOTE_EXECUTION.example.md` for private reusable remote-server profiles.
+- Updated English and Chinese READMEs so Quick Start begins with Dialogue Loop distillation, then uses `dlr-init`.
+- Clarified that real research projects should live outside the public framework repository.
+
 ## v0.4-draft
 
 - Added a GitHub-renderable SVG overview diagram.

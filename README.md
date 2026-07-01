@@ -13,6 +13,8 @@
   ·
   <a href="docs/01_concept.md">Concept</a>
   ·
+  <a href="docs/09_bootstrap.md">Bootstrap</a>
+  ·
   <a href="templates/universal/RESEARCH_BRIEF.md">Research Brief</a>
   ·
   <a href="templates/universal/REMOTE_EXECUTION.md">Remote Execution</a>
@@ -115,26 +117,7 @@ The human can still ask for progress, inspect code, or review results at any tim
 
 ## Quick Start
 
-### 1. Create a research project
-
-From this repository root:
-
-```bash
-mkdir -p MyResearchProject/docs/research_versions MyResearchProject/outputs MyResearchProject/scripts
-cp templates/universal/*.md MyResearchProject/
-cp templates/codex/AGENTS.md MyResearchProject/AGENTS.md
-cp templates/remote/sync.sh MyResearchProject/sync.sh
-cp templates/remote/status.sh MyResearchProject/status.sh
-chmod +x MyResearchProject/sync.sh MyResearchProject/status.sh
-```
-
-For Claude Code, also copy:
-
-```bash
-cp templates/claude-code/CLAUDE.md MyResearchProject/CLAUDE.md
-```
-
-### 2. Start with the Dialogue Loop
+### 1. Start with the Dialogue Loop
 
 Use your preferred chat model to turn the research discussion into `RESEARCH_BRIEF.md`.
 
@@ -147,7 +130,41 @@ current gate, minimum next evidence, stop/pivot conditions, and version notes.
 Do not write the full execution plan. The execution agent will derive it.
 ```
 
-If you already have a long idea document, archive it under `docs/research_versions/` and distill only the current actionable state into `RESEARCH_BRIEF.md`.
+If your current idea document is long, that is fine. Pass it to `dlr-init` with `--brief`; the command copies it to `RESEARCH_BRIEF.md` and archives the source under `docs/research_versions/`.
+
+### 2. Bootstrap an execution project
+
+Clone this repository, then run `dlr-init` from the framework root:
+
+```bash
+git clone https://github.com/liuyiming01/Dual-Loop-Research.git
+cd Dual-Loop-Research
+
+bin/dlr-init \
+  --name MyResearchProject \
+  --target ~/AutoResearch/Codex/AutoProject \
+  --brief ~/AutoResearch/Work_with_AI/current_brief.md \
+  --agent codex
+```
+
+For Claude Code:
+
+```bash
+bin/dlr-init \
+  --name MyResearchProject \
+  --target ~/AutoResearch/ClaudeCode/AutoProject \
+  --brief ~/AutoResearch/Work_with_AI/current_brief.md \
+  --agent claude
+```
+
+The generated project is intentionally outside the framework repository:
+
+```text
+Dual-Loop-Research/                  # reusable framework
+~/AutoResearch/Codex/AutoProject/... # private execution project
+```
+
+Do not put real research projects inside the public framework repo.
 
 ### 3. Configure remote execution
 
@@ -166,6 +183,29 @@ Default rule:
 ```text
 Local = source of truth
 Remote = execution only
+```
+
+For reusable private server settings, create a remote profile outside the public repo:
+
+```text
+~/.config/dual-loop-research/profiles/main_cluster/REMOTE_EXECUTION.md
+```
+
+Start from:
+
+```text
+templates/profiles/REMOTE_EXECUTION.example.md
+```
+
+Then bootstrap with:
+
+```bash
+bin/dlr-init \
+  --name MyResearchProject \
+  --target ~/AutoResearch/Codex/AutoProject \
+  --brief ~/AutoResearch/Work_with_AI/current_brief.md \
+  --agent codex \
+  --remote-profile main_cluster
 ```
 
 ### 4. Start the Execution Loop
@@ -250,6 +290,8 @@ DualLoopResearch/
   README_CN.md
   assets/
     dual-loop-overview.svg
+  bin/
+    dlr-init
   docs/
   templates/
     universal/
@@ -257,6 +299,7 @@ DualLoopResearch/
     claude-code/
     generic-agent/
     remote/
+    profiles/
   examples/
 ```
 

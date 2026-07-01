@@ -1,0 +1,280 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+usage() {
+  cat <<'EOF'
+Usage:
+  bin/dlr-init --name <project-name> --target <target-dir> --brief <research-brief.md> [options]
+
+Required:
+  --name NAME             New execution project directory name.
+  --target DIR            Parent directory where the project will be created.
+  --brief FILE            Dialogue Loop output to copy as RESEARCH_BRIEF.md.
+
+Options:
+  --agent codex|claude|generic
+                          Agent adapter to install. Default: codex.
+  --remote-profile PATH   Optional REMOTE_EXECUTION.md profile file or profile directory.
+  --force                 Allow initializing into an existing empty directory.
+  -h, --help              Show this help.
+
+Examples:
+  bin/dlr-init \
+    --name v3_2_CCG_RL \
+    --target ~/AutoResearch/Codex/AutoProject \
+    --brief ~/AutoResearch/Work_with_AI/Research_documents/files_v3.2/core.md \
+    --agent codex
+
+  bin/dlr-init \
+    --name v3_2_CCG_RL \
+    --target ~/AutoResearch/Codex/AutoProject \
+    --brief ~/brief.md \
+    --remote-profile ~/.config/dual-loop-research/profiles/main_cluster/REMOTE_EXECUTION.md
+EOF
+}
+
+die() {
+  echo "dlr-init: $*" >&2
+  exit 1
+}
+
+script_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+framework_root="$(cd "$script_dir/.." && pwd)"
+
+name=""
+target=""
+brief=""
+agent="codex"
+remote_profile=""
+force="no"
+
+while [[ $# -gt 0 ]]; do
+  case "$1" in
+    --name)
+      [[ $# -ge 2 ]] || die "--name requires a value"
+      name="$2"
+      shift 2
+      ;;
+    --target)
+      [[ $# -ge 2 ]] || die "--target requires a value"
+      target="$2"
+      shift 2
+      ;;
+    --brief)
+      [[ $# -ge 2 ]] || die "--brief requires a value"
+      brief="$2"
+      shift 2
+      ;;
+    --agent)
+      [[ $# -ge 2 ]] || die "--agent requires a value"
+      agent="$2"
+      shift 2
+      ;;
+    --remote-profile)
+      [[ $# -ge 2 ]] || die "--remote-profile requires a value"
+      remote_profile="$2"
+      shift 2
+      ;;
+    --force)
+      force="yes"
+      shift
+      ;;
+    -h|--help)
+      usage
+      exit 0
+      ;;
+    *)
+      die "unknown argument: $1"
+      ;;
+  esac
+done
+
+[[ -n "$name" ]] || die "--name is required"
+[[ -n "$target" ]] || die "--target is required"
+[[ -n "$brief" ]] || die "--brief is required"
+
+case "$agent" in
+  codex|claude|generic) ;;
+  *) die "--agent must be one of: codex, claude, generic" ;;
+esac
+
+[[ -f "$brief" ]] || die "brief file not found: $brief"
+[[ -d "$target" ]] || mkdir -p "$target"
+
+project_dir="$target/$name"
+
+if [[ -e "$project_dir" ]]; then
+  if [[ "$force" != "yes" ]]; then
+    die "project already exists: $project_dir"
+  fi
+  if [[ -n "$(find "$project_dir" -mindepth 1 -maxdepth 1 2>/dev/null | head -n 1)" ]]; then
+    die "--force only allows existing empty directories: $project_dir"
+  fi
+fi
+
+mkdir -p \
+  "$project_dir/docs/research_versions" \
+  "$project_dir/outputs/logs" \
+  "$project_dir/scripts" \
+  "$project_dir/src" \
+  "$project_dir/configs" \
+  "$project_dir/slurm" \
+  "$project_dir/tests" \
+  "$project_dir/reports" \
+  "$project_dir/framework_notes"
+
+for template in "$framework_root"/templates/universal/*.md; do
+  cp "$template" "$project_dir/$(basename "$template")"
+done
+
+if [[ -f "$framework_root/.gitignore" ]]; then
+  cp "$framework_root/.gitignore" "$project_dir/.gitignore"
+fi
+
+cp "$framework_root/templates/remote/sync.sh" "$project_dir/sync.sh"
+cp "$framework_root/templates/remote/status.sh" "$project_dir/status.sh"
+chmod +x "$project_dir/sync.sh" "$project_dir/status.sh"
+
+agent_entry="AGENTS.md"
+case "$agent" in
+  codex)
+    cp "$framework_root/templates/codex/AGENTS.md" "$project_dir/AGENTS.md"
+    ;;
+  claude)
+    cp "$framework_root/templates/codex/AGENTS.md" "$project_dir/AGENTS.md"
+    cp "$framework_root/templates/claude-code/CLAUDE.md" "$project_dir/CLAUDE.md"
+    ;;
+  generic)
+    cp "$framework_root/templates/generic-agent/AGENT_GUIDE.md" "$project_dir/AGENT_GUIDE.md"
+    agent_entry="AGENT_GUIDE.md"
+    ;;
+esac
+
+brief_base="$(basename "$brief")"
+cp "$brief" "$project_dir/RESEARCH_BRIEF.md"
+cp "$brief" "$project_dir/docs/research_versions/$brief_base"
+
+resolve_remote_profile() {
+  local p="$1"
+  [[ -n "$p" ]] || return 1
+
+  if [[ -f "$p" ]]; then
+    printf '%s\n' "$p"
+    return 0
+  fi
+
+  if [[ -d "$p" && -f "$p/REMOTE_EXECUTION.md" ]]; then
+    printf '%s\n' "$p/REMOTE_EXECUTION.md"
+    return 0
+  fi
+
+  local candidate
+  local candidates=()
+  if [[ -n "${DLR_CONFIG_HOME:-}" ]]; then
+    candidates+=("$DLR_CONFIG_HOME/profiles/$p/REMOTE_EXECUTION.md")
+  fi
+  candidates+=(
+    "$HOME/.config/dual-loop-research/profiles/$p/REMOTE_EXECUTION.md"
+    "$HOME/.dual-loop/profiles/$p/REMOTE_EXECUTION.md"
+  )
+
+  for candidate in "${candidates[@]}"; do
+    if [[ -n "$candidate" && -f "$candidate" ]]; then
+      printf '%s\n' "$candidate"
+      return 0
+    fi
+  done
+
+  return 1
+}
+
+if [[ -n "$remote_profile" ]]; then
+  resolved_profile="$(resolve_remote_profile "$remote_profile")" || die "remote profile not found: $remote_profile"
+  cp "$resolved_profile" "$project_dir/REMOTE_EXECUTION.md"
+fi
+
+now="$(date '+%Y-%m-%d %H:%M:%S %z')"
+
+cat > "$project_dir/SNAPSHOT.md" <<EOF
+# Snapshot
+
+## Current State
+
+- Phase: bootstrap
+- Updated: $now
+- Current gate: infer from RESEARCH_BRIEF.md
+- Current research brief: RESEARCH_BRIEF.md
+- Current source version: docs/research_versions/$brief_base
+
+## Latest Result
+
+Project initialized with Dual-Loop Research via \`dlr-init\`.
+
+## Interpretation
+
+The Dialogue Loop output has been handed to the Execution Loop. The agent should infer the first gate from \`RESEARCH_BRIEF.md\` and create/update \`EXPERIMENT_QUEUE.md\`.
+
+## Done
+
+- Created project directory.
+- Installed universal templates.
+- Installed $agent adapter.
+- Copied research brief.
+- Archived source brief under \`docs/research_versions/\`.
+
+## Next
+
+1. Read \`AGENTS.md\` or the installed agent guide.
+2. Read \`RESEARCH_BRIEF.md\`, \`PROJECT_CONTRACT.md\`, and \`REMOTE_EXECUTION.md\`.
+3. Replace the placeholder queue with a gate-driven project queue.
+
+## Open Decisions for Human
+
+- Fill or review \`REMOTE_EXECUTION.md\` before remote GPU execution.
+
+## Attention
+
+- Needs human: yes
+- Blocked: no
+- Reason: remote execution profile may need review.
+
+## Known Risks
+
+- The initial brief may be long. The agent should maintain compact state in \`SNAPSHOT.md\` and \`EXPERIMENT_QUEUE.md\`, not repeatedly rewrite the source brief.
+
+## Reproduction Notes
+
+\`\`\`bash
+bin/dlr-init --name "$name" --target "$target" --brief "$brief" --agent "$agent"
+\`\`\`
+EOF
+
+cat > "$project_dir/README.md" <<EOF
+# $name
+
+This execution project was initialized with Dual-Loop Research.
+
+## Start Here
+
+1. Review \`RESEARCH_BRIEF.md\`.
+2. Fill or review \`REMOTE_EXECUTION.md\`.
+3. Open this directory in your agent tool.
+4. Ask the agent to read \`$agent_entry\`, \`PROJECT_CONTRACT.md\`, \`RESEARCH_BRIEF.md\`, \`REMOTE_EXECUTION.md\`, \`SNAPSHOT.md\`, and \`EXPERIMENT_QUEUE.md\`.
+
+## Source Version
+
+- Current brief: \`RESEARCH_BRIEF.md\`
+- Archived source: \`docs/research_versions/$brief_base\`
+
+## Execution Rule
+
+Local files are the source of truth. Remote machines are execution-only.
+EOF
+
+echo "Initialized Dual-Loop Research project:"
+echo "  $project_dir"
+echo
+echo "Next steps:"
+echo "  1. cd \"$project_dir\""
+echo "  2. Review REMOTE_EXECUTION.md"
+echo "  3. Start your agent with the prompt in the README Quick Start"

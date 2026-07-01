@@ -13,6 +13,8 @@
   ·
   <a href="docs/01_concept.md">理念文档</a>
   ·
+  <a href="docs/09_bootstrap.md">一键初始化</a>
+  ·
   <a href="templates/universal/RESEARCH_BRIEF.md">研究简报模板</a>
   ·
   <a href="templates/universal/REMOTE_EXECUTION.md">远程执行模板</a>
@@ -115,26 +117,7 @@ Agent 应该持续自循环，直到触发三个 gate 之一：
 
 ## 快速开始
 
-### 1. 创建科研项目
-
-在本仓库根目录下执行：
-
-```bash
-mkdir -p MyResearchProject/docs/research_versions MyResearchProject/outputs MyResearchProject/scripts
-cp templates/universal/*.md MyResearchProject/
-cp templates/codex/AGENTS.md MyResearchProject/AGENTS.md
-cp templates/remote/sync.sh MyResearchProject/sync.sh
-cp templates/remote/status.sh MyResearchProject/status.sh
-chmod +x MyResearchProject/sync.sh MyResearchProject/status.sh
-```
-
-如果使用 Claude Code，再复制：
-
-```bash
-cp templates/claude-code/CLAUDE.md MyResearchProject/CLAUDE.md
-```
-
-### 2. 从对话环开始
+### 1. 从对话环开始
 
 先使用你偏好的对话模型，把科研讨论整理成 `RESEARCH_BRIEF.md`。
 
@@ -146,7 +129,41 @@ cp templates/claude-code/CLAUDE.md MyResearchProject/CLAUDE.md
 不要写完整执行计划。执行计划由后续 Agent 根据 brief 自己生成。
 ```
 
-如果你已经有较长的 idea 文档，把它归档到 `docs/research_versions/`，再把当前最可执行的版本蒸馏到 `RESEARCH_BRIEF.md`。
+如果当前 idea 文档较长，也可以直接传给 `dlr-init` 的 `--brief`。脚本会自动把它复制为 `RESEARCH_BRIEF.md`，并在 `docs/research_versions/` 下归档源文档。
+
+### 2. 一键初始化执行项目
+
+克隆本仓库，然后在框架根目录运行 `dlr-init`：
+
+```bash
+git clone https://github.com/liuyiming01/Dual-Loop-Research.git
+cd Dual-Loop-Research
+
+bin/dlr-init \
+  --name MyResearchProject \
+  --target ~/AutoResearch/Codex/AutoProject \
+  --brief ~/AutoResearch/Work_with_AI/current_brief.md \
+  --agent codex
+```
+
+如果使用 Claude Code：
+
+```bash
+bin/dlr-init \
+  --name MyResearchProject \
+  --target ~/AutoResearch/ClaudeCode/AutoProject \
+  --brief ~/AutoResearch/Work_with_AI/current_brief.md \
+  --agent claude
+```
+
+生成的具体科研项目应放在框架仓库外：
+
+```text
+Dual-Loop-Research/                  # 可复用框架
+~/AutoResearch/Codex/AutoProject/... # 私有执行项目
+```
+
+不要把真实科研项目放进公开框架仓库。
 
 ### 3. 配置远程执行
 
@@ -165,6 +182,29 @@ cp templates/claude-code/CLAUDE.md MyResearchProject/CLAUDE.md
 ```text
 Local = source of truth
 Remote = execution only
+```
+
+对于可复用的私有服务器配置，建议在公开仓库外创建 remote profile：
+
+```text
+~/.config/dual-loop-research/profiles/main_cluster/REMOTE_EXECUTION.md
+```
+
+可以从这个模板开始：
+
+```text
+templates/profiles/REMOTE_EXECUTION.example.md
+```
+
+然后初始化时传入：
+
+```bash
+bin/dlr-init \
+  --name MyResearchProject \
+  --target ~/AutoResearch/Codex/AutoProject \
+  --brief ~/AutoResearch/Work_with_AI/current_brief.md \
+  --agent codex \
+  --remote-profile main_cluster
 ```
 
 ### 4. 启动执行环
@@ -249,6 +289,8 @@ DualLoopResearch/
   README_CN.md
   assets/
     dual-loop-overview.svg
+  bin/
+    dlr-init
   docs/
   templates/
     universal/
@@ -256,6 +298,7 @@ DualLoopResearch/
     claude-code/
     generic-agent/
     remote/
+    profiles/
   examples/
 ```
 
